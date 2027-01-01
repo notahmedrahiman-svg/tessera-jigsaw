@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tessera — Multiplayer Jigsaw Puzzle Studio</title>
+  <meta name="description" content="Play collaborative multiplayer jigsaw puzzles on a fixed grid with long-press connected group dragging, global leaderboards, SSO sign-in, and Gemini AI random puzzle generation." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="brand-btn" class="brand" type="button" title="Browse puzzles">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02Z"/>
+            </svg>
+          </span>
+          <span class="brand-name">Tessera</span>
+        </button>
+
+        <div class="topbar-divider"></div>
+
+        <button id="open-gallery-btn" class="puzzle-picker-btn" type="button" title="Change puzzle or grid size">
+          <img id="current-puzzle-thumb" class="puzzle-picker-thumb" src="/assets/puzzles/amalfi-coast.jpg" alt="Active puzzle" />
+          <span class="puzzle-picker-meta">
+            <span id="current-puzzle-title" class="puzzle-picker-title">Amalfi Coast</span>
+            <span id="current-grid-label" class="puzzle-picker-sub">4×4 · 16 pcs</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="topbar-center" aria-label="Puzzle progress">
+        <div class="hud-stat">
+          <span class="hud-label">Time</span>
+          <span id="hud-timer" class="hud-value">00:00</span>
+        </div>
+        <div class="topbar-divider" style="height:16px"></div>
+        <div class="hud-progress-wrap">
+          <span id="hud-progress-text" class="hud-value">0/16</span>
+          <div class="hud-progress-bar">
+            <div id="hud-progress-fill" class="hud-progress-fill"></div>
+          </div>
+        </div>
+        <div class="topbar-divider" style="height:16px"></div>
+        <div class="hud-stat">
+          <span class="hud-label">Moves</span>
+          <span id="hud-moves" class="hud-value">0</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="open-gemini-btn" class="btn btn-brass" type="button" title="Generate a random puzzle with Gemini AI">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>
+          <span class="btn-label-mobile-hide">Random AI</span>
+        </button>
+
+        <button id="open-room-btn" class="btn btn-ghost" type="button" title="Multiplayer room">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span id="room-btn-label" class="btn-label-mobile-hide">Play Together</span>
+        </button>
+
+        <button id="open-leaderboard-btn" class="btn btn-ghost" type="button" title="Leaderboard">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          <span class="btn-label-mobile-hide">Ranks</span>
+        </button>
+
+        <button id="auth-btn" class="btn btn-primary" type="button">
+          Sign In
+        </button>
+
+        <button id="user-chip" class="user-chip is-hidden" type="button" title="Account">
+          <span id="user-avatar" class="avatar-circle"></span>
+          <span id="user-name" class="btn-label-mobile-hide"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Game Workspace -->
+    <main class="workspace">
+      <section id="board-stage" class="board-stage" aria-label="Fixed grid puzzle board">
+        <canvas id="puzzle-canvas"></canvas>
+        <div id="cursors-layer" class="cursors-layer"></div>
+        <div id="reactions-layer" class="reactions-layer"></div>
+
+        <!-- Reference Peek Thumbnail -->
+        <div id="peek-card" class="peek-card is-hidden">
+          <img id="peek-img" src="/assets/puzzles/amalfi-coast.jpg" alt="Reference image" />
+          <div class="peek-card-bar">
+            <span>Reference</span>
+            <button id="peek-close-btn" type="button" style="font-weight:700;color:var(--ink-muted)">✕</button>
+          </div>
+        </div>
+
+        <!-- Active Multiplayer Strip -->
+        <div id="room-strip" class="room-strip is-hidden">
+          <div id="room-avatars" class="room-avatars"></div>
+          <span id="room-strip-code" style="font-family:var(--font-mono);font-size:12px;font-weight:700"></span>
+          <div class="room-strip-actions">
+            <button class="react-btn" data-emoji="👏" title="Clap">👏</button>
+            <button class="react-btn" data-emoji="✨" title="Sparkle">✨</button>
+            <button class="react-btn" data-emoji="🎉" title="Celebrate">🎉</button>
+            <button class="react-btn" data-emoji="🔥" title="Fire">🔥</button>
+          </div>
+        </div>
+
+        <!-- Subtle Long-Press Hint -->
+        <div id="stage-hint" class="stage-hint">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>
+          <span id="stage-hint-text">Long-press to move connected pieces together</span>
+        </div>
+
+        <!-- Bottom Floating Controls Dock -->
+        <div class="board-dock" role="toolbar" aria-label="Puzzle controls">
+          <div class="dock-group" id="quick-grid-pills" title="Select grid size">
+            <button class="grid-pill" data-grid="3" type="button">3×3</button>
+            <button class="grid-pill is-active" data-grid="4" type="button">4×4</button>
+            <button class="grid-pill" data-grid="5" type="button">5×5</button>
+            <button class="grid-pill" data-grid="6" type="button">6×6</button>
+            <button class="grid-pill" data-grid="8" type="button">8×8</button>
+          </div>
+          <div class="dock-sep"></div>
+          <div class="dock-group">
+            <button id="toggle-group-btn" class="dock-btn" type="button" title="Toggle instant group drag mode (or just long-press any connected piece)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              <span>Group</span>
+            </button>
+            <button id="toggle-ghost-btn" class="dock-btn is-active" type="button" title="Cycle grid image guide">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span id="ghost-label">Ghost</span>
+            </button>
+            <button id="toggle-peek-btn" class="dock-btn" type="button" title="Show reference thumbnail">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>
+              <span>Ref</span>
+            </button>
+            <button id="hint-btn" class="dock-btn" type="button" title="Highlight one piece and its fixed grid slot">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+              <span>Hint</span>
+            </button>
+            <button id="shuffle-btn" class="dock-btn" type="button" title="Shuffle and restart puzzle">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg>
+              <span>Reset</span>
+            </button>
+            <button id="sound-btn" class="dock-btn is-active" type="button" title="Toggle sound effects" aria-label="Toggle sound">
+              <svg id="sound-icon-on" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              <svg id="sound-icon-off" class="is-hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Piece Tray -->
+      <aside class="tray-panel" aria-label="Puzzle piece tray">
+        <div class="tray-header">
+          <div class="tray-title-row">
+            <span class="tray-title">Piece Tray</span>
+            <span id="tray-count" class="tray-count">16 left</span>
+          </div>
+          <div class="tray-filters" role="tablist" aria-label="Filter pieces">
+            <button class="tray-filter-btn is-active" data-filter="all" type="button">All</button>
+            <button class="tray-filter-btn" data-filter="edges" type="button">Edges</button>
+            <button class="tray-filter-btn" data-filter="inner" type="button">Center</button>
+          </div>
+        </div>
+        <div id="tray-scroll" class="tray-scroll"></div>
+        <div class="tray-footer">
+          Drag onto the fixed grid or assemble pieces on the table mat. <strong>Hold ~0.35s</strong> on any piece to pick up its entire connected cluster.
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Gallery & Gemini Random Puzzle Modal -->
+  <div id="gallery-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="gallery-title">
+    <div class="modal-card is-wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="gallery-title" class="modal-title">Choose a Puzzle</h2>
+          <p class="modal-subtitle">Select curated art, generate a random scene with Gemini AI, or upload your own photo.</p>
+        </div>
+        <button class="modal-close" data-close="gallery-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- Gemini AI Generator Box -->
+        <div class="gemini-box" id="gemini-section">
+          <p class="section-label" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <span>Random Puzzle Generator · Gemini AI</span>
+            <span id="gemini-status-badge" class="sso-status">Studio Fallback Ready</span>
+          </p>
+          <div class="gemini-row">
+            <input id="gemini-prompt-input" class="input" type="text" placeholder="Optional idea (e.g. lantern festival in Lisbon) or leave blank for surprise…" />
+            <button id="gemini-generate-btn" class="btn btn-brass" type="button" style="height:40px;padding:0 16px">
+              Generate
+            </button>
+          </div>
+          <div class="theme-chips">
+            <button class="theme-chip" data-prompt="Sunlit Venice canal market with flower gondolas">Venice Market</button>
+            <button class="theme-chip" data-prompt="Cozy bookshop street in autumn rain with warm lamps">Autumn Bookshop</button>
+            <button class="theme-chip" data-prompt="Colorful Moroccan spice souk courtyard with mosaic tiles">Spice Souk</button>
+            <button class="theme-chip" data-prompt="Whimsical treehouse village glowing at golden dusk">Treehouse Village</button>
+            <button class="theme-chip" data-prompt="Vibrant coral reef lagoon with sea turtles and sunlit rays">Coral Lagoon</button>
+          </div>
+          <div id="gemini-notice" class="status-note is-hidden"></div>
+        </div>
+
+        <!-- Grid Size Selector -->
+        <p class="section-label">Grid Size (Fixed Board)</p>
+        <div class="grid-select-row" id="modal-grid-choices">
+          <button class="grid-choice" data-grid="3" type="button"><strong>3×3</strong><span>9 · Quick</span></button>
+          <button class="grid-choice is-active" data-grid="4" type="button"><strong>4×4</strong><span>16 · Classic</span></button>
+          <button class="grid-choice" data-grid="5" type="button"><strong>5×5</strong><span>25 · Medium</span></button>
+          <button class="grid-choice" data-grid="6" type="button"><strong>6×6</strong><span>36 · Hard</span></button>
+          <button class="grid-choice" data-grid="8" type="button"><strong>8×8</strong><span>64 · Expert</span></button>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <p class="section-label" style="margin:0">Puzzle Collection</p>
+          <label class="btn btn-ghost btn-sm" style="cursor:pointer">
+            <input id="upload-photo-input" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+            + Upload Photo
+          </label>
+        </div>
+        <div id="puzzle-grid" class="puzzle-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Multiplayer Modal -->
+  <div id="room-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="room-title">
+    <div class="modal-card is-narrow">
+      <div class="modal-header">
+        <div>
+          <h2 id="room-title" class="modal-title">Play Together</h2>
+          <p class="modal-subtitle">Solve the same fixed grid live with friends.</p>
+        </div>
+        <button class="modal-close" data-close="room-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- Lobby View -->
+        <div id="room-lobby-view">
+          <div class="field">
+            <label for="mp-name-input">Your Display Name</label>
+            <input id="mp-name-input" class="input" type="text" maxlength="32" placeholder="Enter your name" />
+          </div>
+          <button id="create-room-btn" class="btn btn-primary" type="button" style="width:100%;height:42px">
+            Create Live Room (Current Puzzle)
+          </button>
+
+          <div class="or-divider">or join a room</div>
+
+          <div style="display:flex;gap:8px">
+            <input id="join-code-input" class="input" type="text" maxlength="8" placeholder="6-letter code (e.g. K7M4QP)" style="font-family:var(--font-mono);text-transform:uppercase;letter-spacing:0.1em" />
+            <button id="join-room-btn" class="btn btn-brass" type="button" style="height:40px;padding:0 18px">Join</button>
+          </div>
+          <p id="room-error-msg" class="is-hidden" style="color:var(--accent-terra);font-size:12px;margin:8px 0 0;font-weight:600"></p>
+        </div>
+
+        <!-- Active Room View -->
+        <div id="room-active-view" class="is-hidden">
+          <div class="room-code-box">
+            <div>
+              <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-muted);font-weight:700">Room Code</div>
+              <div id="active-room-code" class="room-code-val">------</div>
+            </div>
+            <button id="copy-room-link-btn" class="btn btn-brass btn-sm" type="button">Copy Invite</button>
+          </div>
+
+          <p class="section-label">Players in Room (<span id="room-player-count">1</span>)</p>
+          <div id="room-player-list" class="player-list"></div>
+
+          <p class="section-label">Room Chat</p>
+          <div class="chat-box">
+            <div id="room-chat-messages" class="chat-messages"></div>
+            <form id="room-chat-form" class="chat-form">
+              <input id="room-chat-input" type="text" maxlength="180" placeholder="Send a quick note…" autocomplete="off" />
+              <button class="btn btn-ghost btn-sm" type="submit" style="border:none;border-radius:0">Send</button>
+            </form>
+          </div>
+
+          <button id="leave-room-btn" class="btn btn-ghost" type="button" style="width:100%;margin-top:14px;color:var(--accent-terra)">
+            Leave Room
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaderboard Modal -->
+  <div id="leaderboard-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="lb-title" class="modal-title">Leaderboard</h2>
+          <p class="modal-subtitle">Fastest solo & team solves by grid size.</p>
+        </div>
+        <button class="modal-close" data-close="leaderboard-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="lb-filters">
+          <select id="lb-grid-filter" class="select" style="width:auto;height:34px">
+            <option value="all">All Grid Sizes</option>
+            <option value="3x3">3×3 (9 pcs)</option>
+            <option value="4x4">4×4 (16 pcs)</option>
+            <option value="5x5">5×5 (25 pcs)</option>
+            <option value="6x6">6×6 (36 pcs)</option>
+            <option value="8x8">8×8 (64 pcs)</option>
+          </select>
+          <select id="lb-mode-filter" class="select" style="width:auto;height:34px">
+            <option value="all">All Modes</option>
+            <option value="solo">Solo</option>
+            <option value="multi">Multiplayer</option>
+          </select>
+          <input id="lb-search-input" class="input" type="search" placeholder="Search player or puzzle…" style="flex:1;min-width:140px;height:34px" />
+        </div>
+        <div style="overflow-x:auto">
+          <table class="lb-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Player</th>
+                <th>Puzzle</th>
+                <th>Grid</th>
+                <th>Mode</th>
+                <th>Time</th>
+                <th>Moves</th>
+              </tr>
+            </thead>
+            <tbody id="lb-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SSO Sign-In Modal -->
+  <div id="auth-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="modal-card is-narrow">
+      <div class="modal-header">
+        <div>
+          <h2 id="auth-title" class="modal-title">Sign In with SSO</h2>
+          <p class="modal-subtitle">Save leaderboard records & sync your profile in multiplayer.</p>
+        </div>
+        <button class="modal-close" data-close="auth-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="auth-signed-in-view" class="is-hidden">
+          <div style="display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;background:var(--bg-elevated);border:1px solid var(--border-subtle);margin-bottom:16px">
+            <span id="account-avatar" class="avatar-circle" style="width:44px;height:44px;font-size:16px"></span>
+            <div>
+              <div id="account-name" style="font-weight:700;font-size:15px"></div>
+              <div id="account-email" style="font-size:12px;color:var(--ink-muted)"></div>
+              <span id="account-provider" class="sso-status is-live" style="display:inline-block;margin-top:4px"></span>
+            </div>
+          </div>
+          <button id="logout-btn" class="btn btn-ghost" type="button" style="width:100%">Sign Out</button>
+        </div>
+
+        <div id="auth-signed-out-view">
+          <div class="sso-stack">
+            <button id="sso-google-btn" class="sso-btn" type="button">
+              <span class="sso-btn-left">
+                <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+                <span>Continue with Google</span>
+              </span>
+              <span id="google-sso-status" class="sso-status">Needs env</span>
+            </button>
+
+            <button id="sso-github-btn" class="sso-btn" type="button">
+              <span class="sso-btn-left">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.96 10.96 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.13v3.16c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+                <span>Continue with GitHub</span>
+              </span>
+              <span id="github-sso-status" class="sso-status">Needs env</span>
+            </button>
+          </div>
+
+          <div class="or-divider">instant demo sso</div>
+
+          <form id="demo-sso-form">
+            <div class="field">
+              <label for="demo-name-input">Display Name</label>
+              <input id="demo-name-input" class="input" type="text" required maxlength="32" placeholder="e.g. Jordan Rivera" />
+            </div>
+            <div class="field">
+              <label for="demo-email-input">Email (optional)</label>
+              <input id="demo-email-input" class="input" type="email" maxlength="80" placeholder="jordan@example.com" />
+            </div>
+            <button class="btn btn-primary" type="submit" style="width:100%;height:42px">Sign In Instantly</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Completion Modal -->
+  <div id="victory-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="modal-card is-narrow">
+      <div class="modal-header">
+        <div>
+          <h2 id="victory-title" class="modal-title">Puzzle Complete!</h2>
+          <p id="victory-subtitle" class="modal-subtitle">Every piece snapped cleanly into place.</p>
+        </div>
+        <button class="modal-close" data-close="victory-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <img id="victory-img" class="victory-img" src="/assets/puzzles/amalfi-coast.jpg" alt="Completed puzzle" />
+        <div class="victory-stats">
+          <div class="victory-stat">
+            <div id="victory-time" class="victory-stat-val">00:00</div>
+            <div class="victory-stat-lbl">Time</div>
+          </div>
+          <div class="victory-stat">
+            <div id="victory-moves" class="victory-stat-val">0</div>
+            <div class="victory-stat-lbl">Moves</div>
+          </div>
+          <div class="victory-stat">
+            <div id="victory-rank" class="victory-stat-val">#1</div>
+            <div class="victory-stat-lbl">Rank</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button id="victory-lb-btn" class="btn btn-ghost" type="button" style="flex:1;height:40px">Leaderboard</button>
+          <button id="victory-next-btn" class="btn btn-brass" type="button" style="flex:1;height:40px">New Puzzle</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/audio.js"></script>
+  <script src="/js/puzzle-engine.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

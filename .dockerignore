@@ -1,0 +1,12 @@
+node_modules
+.git
+.env
+.env.*
+!.env.example
+data/store.json
+data/generated/*
+!data/generated/.gitkeep
+*.log
+README.md
+fly.toml
+render.yaml

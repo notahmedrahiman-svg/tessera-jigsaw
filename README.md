@@ -49,11 +49,18 @@ fly deploy
 ```
 
 ### Google Cloud Run
+This repo includes [Dockerfile](Dockerfile), [.dockerignore](.dockerignore), and [cloudbuild.yaml](cloudbuild.yaml):
 ```bash
 gcloud run deploy tessera-jigsaw \
   --source . \
-  --region us-central1 \
+  --region asia-south1 \
   --allow-unauthenticated \
-  --port 3000
+  --port 3000 \
+  --timeout 3600 \
+  --session-affinity \
+  --memory 512Mi \
+  --set-env-vars NODE_ENV=production
 ```
-Set `GEMINI_API_KEY`, `SESSION_SECRET`, `BASE_URL`, and optional OAuth env vars in Cloud Run configuration.
+After deployment, set `SESSION_SECRET`, `BASE_URL` (your assigned `https://...run.app` URL), `GEMINI_API_KEY`, and optional `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` or `GITHUB_CLIENT_ID`/`GITHUB_CLIENT_SECRET` via `gcloud run services update` or the Cloud Console.
+
+> **Note on persistence:** Cloud Run containers use an ephemeral filesystem, so `data/store.json` and generated images reset on new deployments or scale-to-zero restarts. Swap the store layer for Firestore / Cloud Storage if you need permanent cloud persistence.
